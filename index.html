@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>봄, 여름, 가을, 겨울</title>
+    <!-- Google Fonts: 본명조 (Noto Serif KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 핵심 디자인 토큰 */
+        :root {
+            --bg-paper: #F9F6F0;
+            --bg-page: #FCFAF6;
+            --text-ink: #242221;
+            --text-strong: #151413;
+            --text-muted: #8C8881;
+            --border-subtle: rgba(44, 42, 41, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+            font-family: 'Noto Serif KR', 'Source Han Serif K', 'AppleMyungjo', 'Batang', serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            -webkit-tap-highlight-color: transparent;
+            overflow: hidden;
+        }
+
+        /* 미세한 아날로그 종이 질감 */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(44, 42, 41, 0.025) 1px, transparent 0);
+            background-size: 26px 26px;
+            z-index: 0;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* 중앙 책 페이지 컨테이너 */
+        .book-shell {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            height: 100%;
+            max-height: 92vh;
+            background-color: var(--bg-page);
+            box-shadow: 0 18px 48px -20px rgba(44, 42, 41, 0.14),
+                        0 2px 10px -2px rgba(44, 42, 41, 0.05);
+            border-radius: 6px;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 0;
+            }
+            .book-shell {
+                max-height: 100%;
+                border-radius: 0;
+                box-shadow: none;
+                background-color: transparent;
+            }
+        }
+
+        /* 안전한 수직 중앙 정렬 및 스크롤 가능한 페이지 */
+        .page {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 3.5rem 2.25rem 5rem;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            scrollbar-width: none;
+        }
+
+        .page::-webkit-scrollbar {
+            display: none;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            z-index: 2;
+        }
+
+        /* 표지 제목 */
+        .cover-title {
+            margin: auto;
+            text-align: center;
+            font-size: clamp(1.55rem, 4.2vw, 2rem);
+            font-weight: 700;
+            color: var(--text-strong);
+            line-height: 1.6;
+            letter-spacing: -0.02em;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            text-wrap: pretty;
+        }
+
+        /* 본문 래퍼 */
+        .letter-body {
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+            font-size: 15.5px;
+            font-weight: 400;
+            color: var(--text-ink);
+            line-height: 1.95;
+            letter-spacing: -0.015em;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            text-wrap: pretty;
+        }
+
+        @media (min-width: 640px) {
+            .letter-body {
+                font-size: 16.5px;
+            }
+        }
+
+        /* 월 및 부제목 강조 헤더 */
+        .chapter-header {
+            margin-bottom: 1.8rem;
+            padding-bottom: 1.15rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .chapter-month {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--text-strong);
+            letter-spacing: -0.02em;
+            margin: 0 0 0.4rem 0;
+            line-height: 1.4;
+        }
+
+        .chapter-subtitle {
+            font-size: 1.03rem;
+            font-weight: 700;
+            color: var(--text-strong);
+            letter-spacing: -0.02em;
+            line-height: 1.55;
+            margin: 0;
+            word-break: keep-all;
+        }
+
+        @media (min-width: 640px) {
+            .chapter-month {
+                font-size: 1.35rem;
+            }
+            .chapter-subtitle {
+                font-size: 1.12rem;
+            }
+        }
+
+        /* 본문 문단 간격 */
+        .letter-body p {
+            margin: 0;
+        }
+
+        .letter-body p + p {
+            margin-top: 1.35rem;
+        }
+
+        /* 12월 마지막 문장 가운데 정렬 */
+        .closing-line {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        /* 본문 래퍼 */
+        .letter-body {
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+            font-size: 15.5px;
+            font-weight: 400;
+            line-height: 1.95;
+            letter-spacing: -0.01em;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            text-wrap: pretty;
+        }
+
+        @media (min-width: 640px) {
+            .letter-body {
+                font-size: 16.5px;
+            }
+        }
+
+        /* 월 및 부제목 강조 헤더 */
+        .chapter-header {
+            margin-bottom: 1.75rem;
+            padding-bottom: 1.1rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .chapter-month {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-strong);
+            letter-spacing: 0.02em;
+            margin: 0 0 0.35rem 0;
+            line-height: 1.35;
+        }
+
+        .chapter-subtitle {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-strong);
+            line-height: 1.55;
+            margin: 0;
+            word-break: keep-all;
+        }
+
+        @media (min-width: 640px) {
+            .chapter-month {
+                font-size: 1.35rem;
+            }
+            .chapter-subtitle {
+                font-size: 1.12rem;
+            }
+        }
+
+        /* 본문 문단 간격 */
+        .letter-body p {
+            margin: 0;
+        }
+
+        .letter-body p + p {
+            margin-top: 1.35rem;
+        }
+
+        /* 12월 마지막 문장 가운데 정렬 */
+        .closing-line {
+            text-align: center;
+        }
+
+        /* 좌우 투명 클릭/탭 영역 */
+        .nav-zone {
+            position: fixed;
+            top: 0;
+            bottom: 3.5rem;
+            width: 28%;
+            z-index: 20;
+            cursor: pointer;
+        }
+
+        .nav-zone-left {
+            left: 0;
+        }
+
+        .nav-zone-right {
+            right: 0;
+        }
+
+        /* 하단 페이지 번호 */
+        .page-footer {
+            position: absolute;
+            bottom: 1.4rem;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        .page-indicator {
+            color: var(--text-muted);
+            letter-spacing: 0.22em;
+            font-size: 0.72rem;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 좌우 페이지 이동 영역 -->
+    <div id="zonePrev" class="nav-zone nav-zone-left" aria-hidden="true"></div>
+    <div id="zoneNext" class="nav-zone nav-zone-right" aria-hidden="true"></div>
+
+    <main class="book-shell">
+        <!-- 1페이지: 표지 -->
+        <section class="page active" data-page="1">
+            <h1 class="cover-title">봄, 여름, 가을, 겨울</h1>
+        </section>
+
+        <!-- 2페이지: 1월 -->
+        <section class="page" data-page="2">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">1월</h2>
+                    <p class="chapter-subtitle">민지의 서울살이 시작.</p>
+                </header>
+                <p>서울에서 혼자 산다는 거에 무서워하고 걱정 많았던 민지... 나는 그때 한창 소방 시험 막바지였고, 폐관 수련을 하겠다고 1주일에 한 번만 통화하자고 선언했는데 민지가 너무 외롭고 힘들고 무섭다고 해서 결국 3일 만에 폐관 수련 선언을 철회하게 됐지요 ㅎ..</p>
+                <p>그러고 나서 걱정되고 무섭다고 했던 민지는 어디 가고 NHR 인턴 생활 잘만 하시고, 태안 워크숍 가서 텐션 쩌는 과몰입 인턴 키워드 달고 오셨잖아요.</p>
+                <p>그리고 기억나는 건 사주풀이? 그게 하고 싶다고 너무 궁금하다고 하셔서 직접 진주 법원에 같이 가서 출생신고서 뽑은 건 기억하시나요? 출생신고서 처음 딱 받고선 부모님 필체랑 확실하지 않던 내 본적을 알게 돼서 되게 신기하고 오묘한 기분이었는데. 민지 덕분에 또 하나의 선명하고 좋은 기억을 간직할 수 있어서 너무 좋았어.</p>
+            </div>
+        </section>
+
+        <!-- 3페이지: 2월 -->
+        <section class="page" data-page="3">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">2월</h2>
+                    <p class="chapter-subtitle">민지의 인턴 혼란기.</p>
+                </header>
+                <p>이때는 한창 민지가 업무 피드백 받고 자책하고 위축됐지. 인턴이지만 잘 해내고 싶어했고 팀에 녹아들고 싶어 했는데 그게 마음처럼 안 되니까 조급해하고 그랬지. 내가 막 '군대에서도 훈련병은 뭐든 실수하고 배우는 법이다' 그러면서 군대 갓 입소한 병사로 예를 들면서 위로하고 그랬는데. 지금 생각하면 그렇게 말해도 뭔가 귀에 안 들어왔었을걸?</p>
+                <p>2월도 나 시험 막바지고 민지도 인턴 업무에 야근하고 바빠서 뭔가 큰 일은 없었네. 근데 나 진짜 아직도 기억에 남는 거 하나 있어. 우리 삼천포에서 만나서 이마트 "고래잇페스타 과자담기" 요거 간 거 기억해? 민지가 무조건 해야 한다고 잘할 수 있다고 도전하자고 해서 이마트 바로 달려갔잖아.</p>
+                <p>내 갤러리엔 그 사진이 없는데 민지는 가지고 있을까? 내가 내 키보다 높은 그 과자 뭉테기를 들고 계산대로 가는 그 사진? 나 아직도 그 지나가면서 아주머니 아저씨들이 한마디씩 거들던 게 생각이나 ㅋㅋㅋ 그땐 뭔가 부끄러우면서 뿌듯했는데. 그런 거 있으면 이제 또 하러 가자. 덩치 더 키워서 더 많이 담을 수 있게 할게.</p>
+            </div>
+        </section>
+
+        <!-- 4페이지: 3월 -->
+        <section class="page" data-page="4">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">3월</h2>
+                    <p class="chapter-subtitle">박찬균 소방 필기 불합격.</p>
+                </header>
+                <p>생일 다음 날에 시험이라 생일도 제대로 못 즐기고, 이맘때쯤 허리 통증도 있을 때라 최악이었지. 뭔가 기분 자체가 3월엔 많이 다운돼있었어. 그래도 민지 덕분에 버틴 거 같아. 민지 회사에서 월급 루팡한다고, AI 써서 사진 보정하고 스티커사진? 같은 거 만들고 소설 쓰고 ㅋㅋㅋ 그거 보고 되게 재밌어했는데. 분명 2월에는 출장에 야근까지 빽빽했는데 갑자기 AI 가지고 놀고 있으니 신기했지요.</p>
+                <p>3월 말에 필기 떨어지자, 우리 해외여행 계획 짰었네. 여권도 없고 돈도 없어서 막 미뤘었던 거 같은데. 한창 기름값 미쳐 날뛰고 비행기값 비싸서.</p>
+                <p>그리고 3월 말, 서울에 가겠다 갑자기 급발진 선언. 시험 떨어지고 뭐 없겠다, 기죽어서 집에서 탱자탱자 놀 바엔 서울에 올라가서 무슨 일이든 해서 경험하겠다. 민지 덕에 엄청난 자신감을 가지고 서울로 올라가겠다 결심했죠.</p>
+            </div>
+        </section>
+
+        <!-- 5페이지: 4월 -->
+        <section class="page" data-page="5">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">4월</h2>
+                    <p class="chapter-subtitle">삼천포 촌놈 박찬균, 서울 상경.</p>
+                </header>
+                <p>4월 6일 예비군을 마침과 동시에 4월 7일 우리 기념일에 바로 서울로 올라갔죠. 올라가자마자 먹은 양꼬치. 아직도 기억합니다. 첫 양꼬치를 서울에서 민지가 사줘서 너무 기억에 남았습니다. 다음날 롯데타워? 쪽 석촌호수에서 데이트하고 픽베이크 에그타르트 사고. 서울에서 데이트를 예전 고등학교 때 이후로 오랜만이기도 하고, 이제 서울에서 산다고 생각하니까 두근거림이 멈추지 않더라구요.</p>
+                <p>근데 데이트가 끝나고 찾아온 막막함. 경제 활동, 생계 수단, 밥벌이, 돈벌이... 처음엔 일이 되게 쉽게 잡히고, 단기 알바도 많고 순조로울 것 같았지.. 그때 민지는 내가 밥 먹을 때나 자기전이나 휴대폰을 맨날 붙들고 살면서 한심해 보였겠지만 나는 심각했단다. 지금이야 민지가 이해해 주었지만, 그때 당시에 넌 어떤 생각이었니..?</p>
+            </div>
+        </section>
+
+        <!-- 6페이지: 5월 -->
+        <section class="page" data-page="6">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">5월</h2>
+                    <p class="chapter-subtitle">세상 누구보다 제일 긴장했던 결혼식 하객.</p>
+                </header>
+                <p>5월의 제일 큰 일이라고 하면 단연 한하영 결혼식이지요. 전날부터 민지가 일파만파 나 온다고 소문났다고 으름장을 놓으셔서 간신히 잡고 있던 내 멘탈, 와르르 무너졌었습니다.</p>
+                <p>전날 밤부터 이어지는 새벽까지 영상통화로 민지랑 하객룩 점검하였으나 옷이 다 별로라고 하여 멘탈 1차 충격, 다음날 미용실에 가서 머리를 자르고 세팅하려는데 이런 세팅같은걸 해본 적이 없기도 했고, 세팅된 내 모습이 너무 이상하게 느껴지고 어색해서 2차 충격, 옷을 급하게 사러 가서 옷 사고 착장을 보는데, 민망한 꼭지 부분이 너무 도드라지는 것 같아서 3차 충격.</p>
+                <p>민지는 괜찮다고 했으나 머리가 하얘진 상태에서 아무것도 안 들리고 어떻게 다녀왔는지 의문. 여튼 잘 마무리가 돼서 다행이었습니다.</p>
+            </div>
+        </section>
+
+        <!-- 7페이지: 6월 -->
+        <section class="page" data-page="7">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">6월</h2>
+                    <p class="chapter-subtitle">민지와의 첫 해외여행, 상하이.</p>
+                </header>
+                <p>이전부터 쭉 계획했던 해외여행, 그 종착지는 상하이. 민지가 6월 회사 일정으로 상하이가 먼저 잡혀있어서 먼저 상하이를 즐길까 봐 걱정했는데, 먼저 즐길 거라는 걱정이 민지가 실명될 위기에 처한 상황에 대한 걱정으로 바뀔지 누가 알았을까. 그때 당시엔 너무 위험했고, 걱정이 이만저만이 아니었는데, 민지의 부상이 오히려 잘됐다고 신나서 말하는 건 아니고, 진짜 신의 한 수. 이후 나랑 상하이 갔을 때 더 잘 즐길 수 있게 된 것 같아 너무 기뻤습니다.</p>
+                <p>상하이 여행이 나에게 너무 좋은 기억이고 죽을 때까지 간직하고 싶은 기억이라, 하나만 꼽기엔 뭐 하지만, 그래도 하나만 꼽으라면 나는 디즈니랜드가 인상 깊었어. 민지가 편지에서 말해줘서 이제야 알게 됐는데, 나는 그때 당시엔 민지가 놀이공원을 별로 안 좋아했던 애가 맞나 싶을 정도로 너무 잘 즐기길래 나도 덩달아 신나고 너무 뿌듯했단 말이야.</p>
+                <p>근데 그게 아니었다니.. 적잖아 충격을 받았지만 동시에 민지에게 너무 고마웠어. 같이 여행하는 거고 같이 즐기는 건데 오롯이 나를 위해서 시간을 할애하고 체력과 감정을 소모하는 게 쉽지가 않았을텐데.. 나랑 꼭 결혼해줘..</p>
+            </div>
+        </section>
+
+        <!-- 8페이지: 7월 (1) -->
+        <section class="page" data-page="8">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">7월</h2>
+                    <p class="chapter-subtitle">위기를 기회로.</p>
+                </header>
+                <p>7월은 서울 생활 안정기에 접어든 시기. 나도 고정적으로 수입원이 생기기도 했고, 민지도 인턴이 끝나고 취준에 오롯이 집중할 수 있는 기간이었죠. 동거 생활 또한 이제 여유가 생기기 시작했었습니다. 이제 완벽 적응해서 생활에 큰 무리가 없었지.</p>
+                <p>7월의 가장 인상 깊은 일이라면 단연코 워터파크, 민지 휴대폰 배터리 폭탄 사건. 워터파크 들어가고 시작부터 1차 위기. 메가스톰 빨리 타보겠다고 전속력으로 내달리는데, 나만 도착했다고 될 일이 아니었지.. 민지가 저 멀리서 헥헥거리면서 뛰어오고 있는데 진짜 표정이 너무 안 좋아 보이더라고…. 기다리면서 좀 쉴 줄 알았는데 생각보다 줄은 빨리 빠지지, 올라가는 계단은 또 높고 힘들지, 민지 혼자 생사의 경계를 넘나들고 있더라고.</p>
+                <p>너무 안쓰러운데 막상 내가 해줄 수 있는 건 없고.. 이래서는 기구고 뭐고 워터파크 일정 전체를 스탑해야하나 생각까지 갔는데 걱정과는 달리 너무 잘 즐겼죠? 한창 재밌게 놀고 또 2차 위기. 잘 작동되던 방수팩이 갑자기 물이 차더니 휴대폰이 그대로 침수.</p>
+            </div>
+        </section>
+
+        <!-- 9페이지: 7월 (2) -->
+        <section class="page" data-page="9">
+            <div class="letter-body">
+                <p>그냥 물에 잠겨서 작동이 멈추고 고장 난 거면 상관없는데, 그때 휴대폰 배터리가 진짜 너어어무 뜨거워지고 폭발할지도 모른다는 그 두려움에 내가 사고정지가 돼버려서 우물쭈물하고 뭔가 답답하게 행동했더라고.. 한 번 더 사과드립니다.. 어찌저찌 서비스센터 전화하고 막 인터넷 찾고 해서 잘 해결은 됐죠 ㅎㅎ..</p>
+                <p>이후에 집에 돌아가려고 하는데 마침 워터파크 이용 고객이 에버랜드를 이용할 수 있다네? 놀이공원 좋아하는 나로서는 너무 좋은 기회였는데 혹여나 민지가 휴대폰도 고장 나고 피곤해 보여서 눈치를 살짝 봤지. 근데 민지도 너무 좋아하는 거야.</p>
+                <p>나는 솔직히 워터파크에서의 기억보다 끝나고 에버랜드의 기억이 더 선명하고 좋았어. 사람 별로 없는 놀이공원에 줄 별로 안 서고 기구란 기구는 다 타고, 마지막에 퍼레이드에 불꽃 축제까지.. 내가 어렸을 때 상상만 해왔던 놀이공원 통대관에 나만 있는 그런 느낌을 받아서 굉장히 만족스러웠습니다. 이런저런 일은 많았었지만 마무리가 좋아서 민지도 좋은 기억으로 남아 있었으면 하는 바람이네요.</p>
+            </div>
+        </section>
+
+        <!-- 10페이지: 8월 -->
+        <section class="page" data-page="10">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">8월</h2>
+                    <p class="chapter-subtitle">서울 동거의 끝.</p>
+                </header>
+                <p>백화점 알바도 잘 마무리하고 동거 생활 정리하면서 드는 생각이 '아, 이 정도라면 민지랑 결혼생활에 지장이 없겠다. 물론 매번 말하는 쓰레기통이나 음식물 쓰레기는 그렇지만, 그게 유일한 흠이라면 나는 오히려 좋다. 나만 잘하면 되겠구나' 싶었어.</p>
+                <p>다른 커플들은 동거하고 결혼 생각을 접는다던데, 물론 기간이 길었던 건 아니지만 그래도 충분히 알 수 있다고 생각하거든요. 여기서 더 맞춰져서 좋아졌으면 좋아졌지, 안 좋을 것 같다는 생각은 추호도 한 적이 없습니다. 민지랑 결혼해서 같이 살게 된다면 든든한 버팀목이 있어서 쓰러지지 않을 것 같은 느낌? 민지가 저번에 나한테 안전감을 느낀다고 했는데, 반대로 나는 민지에게 안정감을 느끼는 것 같아.</p>
+                <p>26년 들어 내가 한 최고의 선택을 고르자면 서울로 무작정 올라가 동거하겠다는 내 선택이, 26년 통틀어서, 아니 내 인생 통틀어서 최고의 선택인 것 같기도 해. 너무 소중하고 값진 시간이었어.</p>
+            </div>
+        </section>
+
+        <!-- 11페이지: 9월 -->
+        <section class="page" data-page="11">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">9월</h2>
+                    <p class="chapter-subtitle">대학생 박찬균, 취준생 서민지.</p>
+                </header>
+                <p>다시 차갑고 냉정한 현실로 복귀한 박찬균과 서민지.. 돌아온 현실에 적응하기 위해서 나는 카페알바도 하고 한국사 시험 준비하면서 바쁘게 지내고, 민지도 NHR 단기 행사 스태프랑 이런저런 취준에 많이 힘들었을 거야.</p>
+                <p>그래도 9월 초에 서울에서 만나서 성수동에 마리오네, 이탈리안 피자 맛집. 내가 기대하고 고대하던 정통 이탈리안 핏짜. 기대했던 만큼 너무나 맛있었고, 내가 계획하고 있는 이탈리안 정통 피자 순례를 꼭 함께 해주셔야 합니다. 다음 피자집은 원래 가려고 했던 일산 포폴로. 무조건 가야 합니다.</p>
+                <p>이후 해피즈 팝업과 스포티파이 팝업, 그리고 방탈출까지. 코스가 너무 알찼다. 심지어 방탈출은 이때 이후로 푹 빠져가지고 막 몰입형 방탈출에 비싼 방탈출도 알아보고 방탈출에 재미 들인 계기가 됐죠. 용팔도령은 돈 생기면 꼭 예약해서 무조건 무조건 하는 겁니다! 약속입니다.</p>
+            </div>
+        </section>
+
+        <!-- 12페이지: 10월 (1) -->
+        <section class="page" data-page="12">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">10월</h2>
+                    <p class="chapter-subtitle">잘 가, 내 붕붕이 mk.1.</p>
+                </header>
+                <p>10월, 9월부터 이어진 각자 바쁜 취준생 나날이 지속된 가운데 흥미로운 사건이 발생합니다. 장소는 대전, 나는 중간고사가 끝난 이후, 민지는 각종 아르바이트와 자소서 및 포트폴리오 재정비 이후에 오랜만에 만나서 데이트하기로 했죠. 우리는 항상 대전을 가면 뚜벅이로 여행하거나 렌트카를 빌려 여행했지만, 이번에는 비용과 시간적 측면에서 자차를 이용하기로 결정했지요.</p>
+                <p>사전에 빵지순례 코스와 카페 등 모든 계획이 완벽했습니다. 대전에 도착해 첫 코스인 동은성을 완벽하게 소화해 내고 다음 코스인 성심당에 가려던 찰나! 갑자기 차가 공회전을 하기 시작합니다.</p>
+                <p>순간 당황해서 내가 기어를 중립으로 놓은 채 엑셀을 밟았나 하는 마음에 기어를 보았으나 완벽하게 D에 위치해 있는 아름다운 자태에 너무나 당황했습니다. 차가 퍼진다는 건 내 차에는 일어날 수 없는 일이라 생각했었기 때문이죠. 일단 도로 한복판에 덩그러니 놓여있을 순 없었기에 일단 침착함을 유지하고 최대한의 조치를 취했습니다.</p>
+            </div>
+        </section>
+
+        <!-- 13페이지: 10월 (2) -->
+        <section class="page" data-page="13">
+            <div class="letter-body">
+                <p>순간 심히 멘탈이 흔들렸지만, 옆에서 꿀잼 컨텐츠 탄생이라며 그저 굴러떨어진 도파민에 깔깔대던 민지의 모습이 잊혀지지 않습니다. 민지가 저렇게 하는데, 내가 푹 쳐져 있으면 안 되겠다는 생각에 저는 유쾌한 모습을 보여줘야겠다 생각하고, 또 보여줬다고 생각했습니다. 실상은 그렇게 되지 않았죠.</p>
+                <p>이후 민지가 폐차장에서 찍은 여러 장의 사진과 렉카에 끌려가는 내 붕붕이를 보며 지은 씁쓸한 미소, 모두 진짜였습니다. 얼굴과 표정으로부터 나오는 이 모든 일을 감당하기 힘든 젊은 청년의 모습.. 지금 다시 봐도 너무나 안타까운 모습이었습니다.</p>
+                <p>민지와의 데이트를 망쳤다는 생각과 이후 집에 신나게 돌아갈 생각, 다시는 이런 장거리 자차 데이트를 못 하겠다고 하는 복잡미묘한 감정. 다시는 잊지 못할 겁니다... 덕분에 지금은 붕붕이 mk.2와 만나 새로운 삶을 살고 있지만 우리의 많은 추억이 담긴 붕붕이 mk.1을 절대 잊지 못할 겁니다.</p>
+            </div>
+        </section>
+
+        <!-- 14페이지: 11월 -->
+        <section class="page" data-page="14">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">11월</h2>
+                    <p class="chapter-subtitle">공기업? 유튜버? 인플루언서? 서민지의 큰 꿈.</p>
+                </header>
+                <p>11월 하면 생각나는 게 민지의 다이어터 유튜버 선언이야. 처음에는 공기업 준비할까 고민하더니, 어느 순간 유튜브 영상을 만들고 재밌는지 재미없는지 피드백을 해달라고 하네..? 그리곤 밤마다 전화하면서 유튜브로 성공하면 좋겠지만 당장은 뭐 성공에 대한 기대는 없다며 기대를 낮추는 모습을 보이더라고요.</p>
+                <p>근데 주변 현우 선배나 지인분이 유튜브 하면 잘할 것 같다는 그 부추김이 민지의 심장을 또 뜨겁게 했나 ㅎ.. 12월 말인 지금도 유튜브의 꿈을 가지고 계시더라구욬ㅋㅋ 그리곤 항상 상상하시는 것 같더라고요? 유튜브로 성공해서 광고 받고 수익 얼마 벌고, 내가 N은 아니라서 모르겠지만 아마 다른 유튜버들과의 콜라보나 레거시 미디어 진출까지 상상하지 않았을까 조심스럽게 예측해 봅니다. ㅎ..</p>
+                <p>이렇게 말은 하지만 나는 뭘 하든 민지가 가는 길을 응원합니다. 그럼에도 불구하고 커플 유튜브 개설이나 유튜브 출연 등은 개인적으로 따로 문의해 주시기 바랍니다.</p>
+            </div>
+        </section>
+
+        <!-- 15페이지: 12월 -->
+        <section class="page" data-page="15">
+            <div class="letter-body">
+                <header class="chapter-header">
+                    <h2 class="chapter-month">12월</h2>
+                    <p class="chapter-subtitle">올해 첫눈과 마지막 눈을 민지와 함께.</p>
+                </header>
+                <p>얼마 안 된 것 같은데 아직도 눈에 아른거리는 그 수많은 눈. 심지어 서울도 아닌 부산에서 눈을 볼 줄은 상상도 못 했지. 아무 생각 없이 민지랑 숙소에서 나왔는데 너무나 큰 선물을 받은 느낌이었어.</p>
+                <p>항상 궁금한 게, 왜 민지랑 함께하면 항상 신비로운 일들이 일어나는 걸까? 민지는 보통 사람들이 대수롭지 않게 여기는 것도 소중하고 행복한 순간으로 만드는 힘을 가지고 있는 것 같아. 나는 그 힘에 매료된 거고. 그래서 민지가 생각하고 행동하는 하나하나에 집중하게 되고 따라가게 되는 게 아닐까 싶기도 해.</p>
+                <p>항상 민지한테 민지가 리액션이 좋아서 민지를 좋아한다고만 말했잖아? 아마 그게 내가 말한 그 힘 때문인 것 같아. 나뿐만 아니라 주변 사람들도 아마 그럴 거야. 민지는 특별한 사람이야. 그걸 잊지 말고, 평생 새겨줘. 올해도 변함없이 내 곁에 있어 주고 나랑 놀아줘서 고마워.</p>
+                <p class="closing-line">사랑해 민지</p>
+            </div>
+        </section>
+
+        <!-- 하단 페이지 번호 -->
+        <footer class="page-footer">
+            <span id="pageIndicator" class="page-indicator">1 / 15</span>
+        </footer>
+    </main>
+
+    <script>
+        (function () {
+            const pages = document.querySelectorAll('.page');
+            const total = pages.length;
+            const indicator = document.getElementById('pageIndicator');
+            let current = 0;
+
+            function show(index) {
+                if (index < 0 || index >= total) return;
+                current = index;
+                pages.forEach(function (p, i) {
+                    if (i === current) {
+                        p.classList.add('active');
+                        p.scrollTop = 0;
+                    } else {
+                        p.classList.remove('active');
+                    }
+                });
+                indicator.textContent = (current + 1) + ' / ' + total;
+            }
+
+            // 좌우 클릭/탭 이동
+            document.getElementById('zonePrev').addEventListener('click', function () {
+                show(current - 1);
+            });
+            document.getElementById('zoneNext').addEventListener('click', function () {
+                show(current + 1);
+            });
+
+            // 키보드 이동
+            window.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowRight' || e.key === ' ') {
+                    e.preventDefault();
+                    show(current + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    show(current - 1);
+                }
+            });
+
+            // 모바일 스와이프 이동
+            let startX = 0;
+            let startY = 0;
+            document.addEventListener('touchstart', function (e) {
+                startX = e.changedTouches[0].screenX;
+                startY = e.changedTouches[0].screenY;
+            }, { passive: true });
+
+            document.addEventListener('touchend', function (e) {
+                const dx = startX - e.changedTouches[0].screenX;
+                const dy = startY - e.changedTouches[0].screenY;
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                    if (dx > 0) show(current + 1);
+                    else show(current - 1);
+                }
+            }, { passive: true });
+        })();
+    </script>
+</body>
+</html>
